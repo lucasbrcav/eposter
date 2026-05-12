@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Criador de E-Poster - Faculdade Soberana</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ui-bg-a: #e9f2f6;
+      --ui-bg-b: #fdfdf8;
+      --panel-bg: #ffffff;
+      --panel-border: #d4dfe8;
+      --accent: #0f4f7d;
+      --accent-soft: #2f7aa8;
+      --txt-main: #163045;
+      --txt-muted: #4d6679;
+      --shadow: 0 16px 40px rgba(7, 37, 59, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Source Sans 3", "Segoe UI", sans-serif;
+      color: var(--txt-main);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 20%, rgba(31, 126, 156, 0.18), transparent 34%),
+        radial-gradient(circle at 88% 12%, rgba(8, 71, 134, 0.2), transparent 28%),
+        linear-gradient(145deg, var(--ui-bg-a), var(--ui-bg-b));
+      animation: bgReveal 900ms ease-out;
+    }
+
+    @keyframes bgReveal {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .app {
+      width: min(1400px, 96vw);
+      margin: 24px auto;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      background: linear-gradient(120deg, #0f4f7d, #13699f);
+      color: #fff;
+      padding: 14px 18px;
+      letter-spacing: 0.4px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .controls {
+      max-height: calc(100vh - 48px);
+      overflow: auto;
+    }
+
+    .controls-body {
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .group {
+      display: grid;
+      gap: 7px;
+      opacity: 0;
+      transform: translateY(8px);
+      animation: fieldReveal 600ms ease forwards;
+    }
+
+    .group:nth-child(2) { animation-delay: 40ms; }
+    .group:nth-child(3) { animation-delay: 80ms; }
+    .group:nth-child(4) { animation-delay: 120ms; }
+    .group:nth-child(5) { animation-delay: 160ms; }
+    .group:nth-child(6) { animation-delay: 200ms; }
+    .group:nth-child(7) { animation-delay: 240ms; }
+    .group:nth-child(8) { animation-delay: 280ms; }
+    .group:nth-child(9) { animation-delay: 320ms; }
+    .group:nth-child(10) { animation-delay: 360ms; }
+
+    @keyframes fieldReveal {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    label {
+      font-size: 14px;
+      color: var(--txt-muted);
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid #c7d3df;
+      border-radius: 10px;
+      padding: 10px 11px;
+      font: inherit;
+      color: var(--txt-main);
+      background: #fbfdff;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 88px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .color-input {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input[type="color"] {
+      width: 44px;
+      height: 36px;
+      border: none;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 10px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 180ms ease, filter 180ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.04);
+    }
+
+    .btn-primary {
+      background: linear-gradient(120deg, #0f4f7d, #1a7db8);
+      color: #fff;
+    }
+
+    .btn-soft {
+      background: #ecf3f9;
+      color: #23557a;
+      border: 1px solid #c7d9ea;
+    }
+
+    .preview-wrap {
+      padding: 14px;
+    }
+
+    .preview-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hint {
+      color: #4a6a84;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .preview-canvas {
+      background:
+        linear-gradient(135deg, rgba(16, 94, 131, 0.05), transparent 30%),
+        linear-gradient(315deg, rgba(16, 94, 131, 0.09), transparent 24%),
+        #f4f7fb;
+      border: 1px solid #c9d8e5;
+      border-radius: 12px;
+      padding: 14px;
+      overflow: auto;
+      max-height: calc(100vh - 170px);
+    }
+
+    #poster {
+      --poster-header-a: #0f5a8c;
+      --poster-header-b: #143f77;
+      --poster-section: #0f4f7d;
+      --poster-bg: #efefef;
+      --poster-text: #102638;
+      --poster-title-size: 38px;
+      --poster-body-size: 15px;
+      --poster-section-size: 22px;
+
+      margin: 0 auto;
+      width: 700px;
+      aspect-ratio: 210 / 297;
+      background: var(--poster-bg);
+      border-radius: 2px;
+      box-shadow: 0 20px 45px rgba(4, 26, 44, 0.24);
+      color: var(--poster-text);
+      overflow: hidden;
+      font-family: "Source Sans 3", "Segoe UI", sans-serif;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      position: relative;
+    }
+
+    .poster-header {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      min-height: 126px;
+      padding: 20px 24px;
+      color: #fff;
+      background: linear-gradient(100deg, var(--poster-header-a), var(--poster-header-b));
+      gap: 14px;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .logo-box {
+      width: 66px;
+      height: 66px;
+      border: 1.8px solid rgba(255, 255, 255, 0.72);
+      border-radius: 9px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .logo-fallback {
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 22px;
+      letter-spacing: 1px;
+      line-height: 0.95;
+      text-align: center;
+      white-space: pre-line;
+      padding: 5px;
+    }
+
+    .college {
+      line-height: 1.05;
+    }
+
+    .college .college-main {
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 56px;
+      letter-spacing: 1px;
+    }
+
+    .college .college-sub {
+      font-size: 18px;
+      opacity: 0.95;
+    }
+
+    .event {
+      text-align: right;
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 44px;
+      line-height: 0.95;
+      letter-spacing: 0.8px;
+      white-space: pre-line;
+    }
+
+    .poster-main {
+      padding: 14px 24px 14px;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 10px;
+    }
+
+    .work-title {
+      text-align: center;
+      font-family: "Bebas Neue", sans-serif;
+      font-size: var(--poster-title-size);
+      letter-spacing: 0.5px;
+      line-height: 1;
+      min-height: 38px;
+      text-wrap: balance;
+    }
+
+    .authors {
+      font-size: calc(var(--poster-body-size) + 1px);
+      min-height: 26px;
+    }
+
+    .sections {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 20px;
+      align-content: start;
+    }
+
+    .section {
+      min-height: 192px;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 0;
+    }
+
+    .section h3 {
+      margin: 0;
+      padding: 4px 8px;
+      text-align: center;
+      color: #fff;
+      text-transform: uppercase;
+      font-family: "Bebas Neue", sans-serif;
+      font-size: var(--poster-section-size);
+      letter-spacing: 0.6px;
+      background: var(--poster-section);
+      line-height: 1;
+    }
+
+    .section p {
+      margin: 0;
+      font-size: var(--poster-body-size);
+      line-height: 1.35;
+      padding: 8px 4px 2px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .poster-footer {
+      padding: 6px 24px 10px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-end;
+      background:
+        radial-gradient(ellipse at 10% 120%, rgba(14, 128, 164, 0.3), transparent 55%),
+        linear-gradient(100deg, rgba(14, 89, 130, 0.3), rgba(13, 47, 106, 0.85));
+      min-height: 56px;
+    }
+
+    .watermark {
+      color: rgba(255, 255, 255, 0.88);
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 22px;
+      letter-spacing: 1.2px;
+    }
+
+    @media (max-width: 1150px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .controls {
+        max-height: none;
+      }
+
+      .preview-canvas {
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .preview-canvas {
+        padding: 8px;
+      }
+
+      #poster {
+        width: 100%;
+        max-width: 680px;
+      }
+
+      .poster-header {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 14px;
+      }
+
+      .event {
+        text-align: left;
+      }
+
+      .poster-main {
+        padding: 10px 12px;
+      }
+
+      .sections {
+        grid-template-columns: 1fr;
+      }
+
+      .section {
+        min-height: 140px;
+      }
+
+      .college .college-main {
+        font-size: 44px;
+      }
+
+      .work-title {
+        font-size: clamp(30px, 7vw, 42px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="panel controls">
+      <header class="panel-head">Editor do E-Poster</header>
+      <div class="controls-body">
+        <div class="group">
+          <label for="collegeMain">Nome principal da faculdade</label>
+          <input id="collegeMain" type="text" value="SOBERANA" />
+        </div>
+
+        <div class="group">
+          <label for="collegeSub">Subtitulo da faculdade</label>
+          <input id="collegeSub" type="text" value="Faculdade de Saude de Petrolina" />
+        </div>
+
+        <div class="group">
+          <label for="eventName">Nome do evento</label>
+          <input id="eventName" type="text" value="IX MOSTRA ACADEMICA 2026" />
+        </div>
+
+        <div class="group">
+          <label for="workTitle">Titulo do trabalho</label>
+          <input id="workTitle" type="text" value="TITULO DO TRABALHO" />
+        </div>
+
+        <div class="group">
+          <label for="authors">Autores</label>
+          <input id="authors" type="text" value="Autores: Nome 1, Nome 2, Nome 3" />
+        </div>
+
+        <div class="group">
+          <label for="intro">Introducao</label>
+          <textarea id="intro">Escreva aqui a introducao do seu trabalho.</textarea>
+        </div>
+
+        <div class="group">
+          <label for="results">Resultados</label>
+          <textarea id="results">Descreva os principais resultados encontrados.</textarea>
+        </div>
+
+        <div class="group">
+          <label for="objectives">Objetivos</label>
+          <textarea id="objectives">Liste os objetivos geral e especificos.</textarea>
+        </div>
+
+        <div class="group">
+          <label for="conclusion">Conclusao</label>
+          <textarea id="conclusion">Apresente sua conclusao de forma direta.</textarea>
+        </div>
+
+        <div class="group">
+          <label for="methodology">Metodologia</label>
+          <textarea id="methodology">Explique o metodo utilizado na pesquisa.</textarea>
+        </div>
+
+        <div class="group">
+          <label for="references">Referencias</label>
+          <textarea id="references">Informe as referencias principais.</textarea>
+        </div>
+
+        <div class="group">
+          <label>Cores do poster</label>
+          <div class="row-2">
+            <div class="color-input">
+              <input id="headerColorA" type="color" value="#0f5a8c" />
+              <input id="headerColorAHex" type="text" value="#0f5a8c" aria-label="Cor inicial do cabecalho" />
+            </div>
+            <div class="color-input">
+              <input id="headerColorB" type="color" value="#143f77" />
+              <input id="headerColorBHex" type="text" value="#143f77" aria-label="Cor final do cabecalho" />
+            </div>
+            <div class="color-input">
+              <input id="sectionColor" type="color" value="#0f4f7d" />
+              <input id="sectionColorHex" type="text" value="#0f4f7d" aria-label="Cor das barras" />
+            </div>
+            <div class="color-input">
+              <input id="bgColor" type="color" value="#efefef" />
+              <input id="bgColorHex" type="text" value="#efefef" aria-label="Cor de fundo" />
+            </div>
+          </div>
+        </div>
+
+        <div class="group">
+          <label>Tamanhos de fonte</label>
+          <div class="row-2">
+            <input id="titleSize" type="number" min="26" max="70" value="38" />
+            <input id="bodySize" type="number" min="11" max="24" value="15" />
+          </div>
+        </div>
+
+        <div class="group">
+          <label for="leftLogo">Logo da faculdade (opcional)</label>
+          <input id="leftLogo" type="file" accept="image/*" />
+        </div>
+
+        <div class="group">
+          <label for="rightLogo">Logo no canto inferior (opcional)</label>
+          <input id="rightLogo" type="file" accept="image/*" />
+        </div>
+
+        <div class="group btn-row">
+          <button class="btn-primary" id="downloadPdf">Gerar PDF</button>
+          <button class="btn-soft" id="clearPoster">Limpar campos</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel preview-wrap">
+      <div class="preview-top">
+        <div class="hint">Pre-visualizacao em tempo real</div>
+      </div>
+
+      <div class="preview-canvas">
+        <article id="poster">
+          <header class="poster-header">
+            <div class="brand">
+              <div class="logo-box">
+                <img id="logoMainImage" alt="Logo principal" hidden />
+                <div class="logo-fallback" id="logoFallback">SOBE\nRANA</div>
+              </div>
+              <div class="college">
+                <div class="college-main" id="collegeMainPreview">SOBERANA</div>
+                <div class="college-sub" id="collegeSubPreview">Faculdade de Saude de Petrolina</div>
+              </div>
+            </div>
+            <div class="event" id="eventPreview">IX MOSTRA\nACADEMICA\n2026</div>
+          </header>
+
+          <section class="poster-main">
+            <div class="work-title" id="titlePreview">TITULO DO TRABALHO</div>
+            <div class="authors" id="authorsPreview">Autores: Nome 1, Nome 2, Nome 3</div>
+
+            <div class="sections">
+              <section class="section">
+                <h3>Introducao</h3>
+                <p id="introPreview">Escreva aqui a introducao do seu trabalho.</p>
+              </section>
+
+              <section class="section">
+                <h3>Resultados</h3>
+                <p id="resultsPreview">Descreva os principais resultados encontrados.</p>
+              </section>
+
+              <section class="section">
+                <h3>Objetivos</h3>
+                <p id="objectivesPreview">Liste os objetivos geral e especificos.</p>
+              </section>
+
+              <section class="section">
+                <h3>Conclusao</h3>
+                <p id="conclusionPreview">Apresente sua conclusao de forma direta.</p>
+              </section>
+
+              <section class="section">
+                <h3>Metodologia</h3>
+                <p id="methodologyPreview">Explique o metodo utilizado na pesquisa.</p>
+              </section>
+
+              <section class="section">
+                <h3>Referencias</h3>
+                <p id="referencesPreview">Informe as referencias principais.</p>
+              </section>
+            </div>
+          </section>
+
+          <footer class="poster-footer">
+            <div class="logo-box" id="logoSecondaryBox" style="width: 58px; height: 58px; border-radius: 50%; border-width: 1.4px;">
+              <img id="logoSecondaryImage" alt="Logo secundaria" hidden />
+              <div class="watermark" id="watermarkFallback">Soberana</div>
+            </div>
+          </footer>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+  <script>
+    const byId = (id) => document.getElementById(id);
+
+    const textBindings = [
+      ["collegeMain", "collegeMainPreview"],
+      ["collegeSub", "collegeSubPreview"],
+      ["workTitle", "titlePreview"],
+      ["authors", "authorsPreview"],
+      ["intro", "introPreview"],
+      ["results", "resultsPreview"],
+      ["objectives", "objectivesPreview"],
+      ["conclusion", "conclusionPreview"],
+      ["methodology", "methodologyPreview"],
+      ["references", "referencesPreview"]
+    ];
+
+    const poster = byId("poster");
+
+    function multilineHeader(text) {
+      return text
+        .trim()
+        .replace(/\s{2,}/g, " ")
+        .replace(/\s*\n\s*/g, "\n")
+        .split(" ")
+        .join("\n");
+    }
+
+    function syncInputToPreview(inputId, previewId) {
+      const input = byId(inputId);
+      const preview = byId(previewId);
+      const update = () => {
+        preview.textContent = input.value.trim() || " ";
+      };
+      input.addEventListener("input", update);
+      update();
+    }
+
+    textBindings.forEach(([inputId, previewId]) => syncInputToPreview(inputId, previewId));
+
+    const eventInput = byId("eventName");
+    const eventPreview = byId("eventPreview");
+    eventInput.addEventListener("input", () => {
+      eventPreview.textContent = multilineHeader(eventInput.value || " ");
+    });
+    eventPreview.textContent = multilineHeader(eventInput.value);
+
+    function linkColorPicker(pickerId, textId, cssVarName) {
+      const picker = byId(pickerId);
+      const text = byId(textId);
+
+      const applyValue = (value) => {
+        const validHex = /^#([0-9A-Fa-f]{6})$/.test(value) ? value : picker.value;
+        picker.value = validHex;
+        text.value = validHex;
+        poster.style.setProperty(cssVarName, validHex);
+      };
+
+      picker.addEventListener("input", () => applyValue(picker.value));
+      text.addEventListener("input", () => {
+        if (text.value.length === 7) {
+          applyValue(text.value);
+        }
+      });
+
+      applyValue(picker.value);
+    }
+
+    linkColorPicker("headerColorA", "headerColorAHex", "--poster-header-a");
+    linkColorPicker("headerColorB", "headerColorBHex", "--poster-header-b");
+    linkColorPicker("sectionColor", "sectionColorHex", "--poster-section");
+    linkColorPicker("bgColor", "bgColorHex", "--poster-bg");
+
+    function bindSize(inputId, cssVar, unit = "px") {
+      const el = byId(inputId);
+      const apply = () => {
+        const value = Number(el.value);
+        if (!Number.isNaN(value)) {
+          poster.style.setProperty(cssVar, `${value}${unit}`);
+        }
+      };
+      el.addEventListener("input", apply);
+      apply();
+    }
+
+    bindSize("titleSize", "--poster-title-size");
+    bindSize("bodySize", "--poster-body-size");
+
+    function bindImageUpload(inputId, imgId, fallbackId) {
+      const input = byId(inputId);
+      const img = byId(imgId);
+      const fallback = byId(fallbackId);
+
+      input.addEventListener("change", () => {
+        const [file] = input.files || [];
+        if (!file) {
+          img.hidden = true;
+          img.removeAttribute("src");
+          fallback.hidden = false;
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          img.src = String(e.target.result || "");
+          img.hidden = false;
+          fallback.hidden = true;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    bindImageUpload("leftLogo", "logoMainImage", "logoFallback");
+    bindImageUpload("rightLogo", "logoSecondaryImage", "watermarkFallback");
+
+    byId("clearPoster").addEventListener("click", () => {
+      document.querySelectorAll("input[type='text'], textarea").forEach((el) => {
+        if (el.dataset.default === undefined) {
+          el.dataset.default = el.defaultValue;
+        }
+        el.value = el.defaultValue;
+        el.dispatchEvent(new Event("input"));
+      });
+
+      ["leftLogo", "rightLogo"].forEach((id) => {
+        byId(id).value = "";
+        byId(id).dispatchEvent(new Event("change"));
+      });
+    });
+
+    byId("downloadPdf").addEventListener("click", async () => {
+      const button = byId("downloadPdf");
+      button.disabled = true;
+      const oldText = button.textContent;
+      button.textContent = "Gerando PDF...";
+
+      try {
+        const canvas = await html2canvas(poster, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: null
+        });
+
+        const imageData = canvas.toDataURL("image/png");
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF("p", "mm", "a4");
+        pdf.addImage(imageData, "PNG", 0, 0, 210, 297);
+
+        const title = byId("workTitle").value.trim();
+        const fileName = (title || "eposter")
+          .toLowerCase()
+          .replace(/[^a-z0-9\s-]/g, "")
+          .trim()
+          .replace(/\s+/g, "-") || "eposter";
+
+        pdf.save(`${fileName}.pdf`);
+      } catch (err) {
+        alert("Nao foi possivel gerar o PDF. Tente novamente.");
+        console.error(err);
+      } finally {
+        button.disabled = false;
+        button.textContent = oldText;
+      }
+    });
+  </script>
+</body>
+</html>
